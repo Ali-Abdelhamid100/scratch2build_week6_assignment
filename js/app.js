@@ -82,6 +82,22 @@ function renderCards(items) {
  */
 export async function loadDashboardData() {
   // Write your try / catch / finally implementation here
+  loadingStateEl.classList.remove("hidden");
+  errorStateEl.classList.add("hidden");
+  emptyStateEl.classList.add("hidden");
+  cardsGridEl.innerHTML = "";
+  setStatusPill("LOADING");
+
+  try {
+    allItems = await getDashboardItems();
+    applyFilters();
+  } catch (error) {
+    errorMessageEl.textContent = error.message;
+    errorStateEl.classList.remove("hidden");
+    setStatusPill("ERROR");
+  } finally {
+    loadingStateEl.classList.add("hidden");
+  }
 }
 
 /**
@@ -90,6 +106,22 @@ export async function loadDashboardData() {
  */
 export function applyFilters() {
   // Write your search + category filter logic here
+  const searchTerm = searchInput.value.trim().toLowerCase();
+  const categoryValue = categoryFilter.value;
+
+  const filteredItems = allItems.filter((item) => {
+    const title = (item.title ?? "").toLowerCase();
+    const body = (item.body ?? "").toLowerCase();
+    const matchesSearch =
+      !searchTerm || title.includes(searchTerm) || body.includes(searchTerm);
+
+    const itemGroup = String(item.userId ?? item.category ?? "");
+    const matchesCategory = categoryValue === "all" || itemGroup === categoryValue;
+
+    return matchesSearch && matchesCategory;
+  });
+
+  renderCards(filteredItems);
 }
 
 // Event Listeners
